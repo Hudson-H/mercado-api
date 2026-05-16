@@ -1,0 +1,118 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TIPO_PRODUTO {
+  ALIMENTO
+  BEBIDA
+  HIGIENE
+  LIMPEZA
+  PAPELARIA
+}
+
+model Usuarios {
+  id          String @id @default(uuid()) @db.Uuid
+  nomeUsuario String
+  email       String @unique
+  senha       String
+
+  informacoesFuncionario InformacoesFuncionarios?
+  vendas                 Vendas[]
+  usuarioCargos          UsuarioCargos[]
+
+  @@map("usuarios")
+}
+
+model InformacoesFuncionarios {
+  id               String    @id @default(uuid()) @db.Uuid
+  idUsuario        String    @unique @db.Uuid
+  nome             String
+  telefone         String
+  idade            String
+  dataNascimento   DateTime  @db.Date
+  dataContratacao  DateTime  @db.Date
+  dataDesligamento DateTime? @db.Date
+
+  usuario Usuarios @relation(fields: [idUsuario], references: [id])
+
+  @@map("informacoesFuncionarios")
+}
+
+model Cargos {
+  id        String @id @default(uuid()) @db.Uuid
+  nome      String
+  descricao String
+
+  usuarioCargos UsuarioCargos[]
+
+  @@map("cargos")
+}
+
+model UsuarioCargos {
+  idUsuario String @db.Uuid
+  idCargo   String @db.Uuid
+
+  usuario Usuarios @relation(fields: [idUsuario], references: [id])
+  cargo   Cargos   @relation(fields: [idCargo], references: [id])
+
+  @@id([idUsuario, idCargo])
+  @@map("usuarioCargos")
+}
+
+model Vendas {
+  id              String   @id @default(uuid()) @db.Uuid
+  idUsuario       String   @db.Uuid
+  data            DateTime @db.Date
+  precoTotalVenda Float
+
+  usuario    Usuarios     @relation(fields: [idUsuario], references: [id])
+  itemVendas ItemVendas[]
+
+  @@map("vendas")
+}
+
+model ItemVendas {
+  id               String @id @default(uuid()) @db.Uuid
+  idVenda          String @db.Uuid
+  idProduto        String @db.Uuid
+  quantidade       Int
+  precoTotalVendas Float
+
+  venda   Vendas   @relation(fields: [idVenda], references: [id])
+  produto Produtos @relation(fields: [idProduto], references: [id])
+
+  @@map("itemVendas")
+}
+
+model Produtos {
+  id    String       @id @default(uuid()) @db.Uuid
+  nome  String
+  preco Float
+  tipo  TIPO_PRODUTO
+
+  itemVendas ItemVendas[]
+  estoques   Estoques[]
+
+  @@map("produtos")
+}
+
+model Estoques {
+  id         String   @id @default(uuid()) @db.Uuid
+  idProduto  String   @db.Uuid
+  quantidade Int
+  dataCompra DateTime @db.Date
+
+  produto Produtos @relation(fields: [idProduto], references: [id])
+
+  @@map("estoques")
+}
