@@ -27,17 +27,14 @@ export class UsuarioService {
   async usuarios(params: {
     skip?: number;
     take?: number;
-    cursor?: Prisma.UsuariosWhereUniqueInput;
-    where?: Prisma.UsuariosWhereInput;
-    orderBy?: Prisma.UsuariosOrderByWithRelationInput;
+    //cursor?: Prisma.UsuariosWhereUniqueInput;
+    //where?: Prisma.UsuariosWhereInput;
+    //orderBy?: Prisma.UsuariosOrderByWithRelationInput;
   }): Promise<Usuarios[] | []> {
-    const { skip, take, cursor, where, orderBy } = params;
+    const { skip, take } = params;
     const usuarios = await this.prisma.usuarios.findMany({
       skip,
       take,
-      cursor,
-      where,
-      orderBy,
     });
     if (usuarios.length === 0) {
       throw new NotFoundException('Nenhum usuário encontrado');

@@ -9,13 +9,6 @@ import { PrismaModule } from '../prisma.module';
   providers: [UsuarioService],
   exports: [UsuarioService],
   controllers: [UsuarioController],
-  imports: [
-    PrismaModule,
-    JwtModule.register({
-      global: true,
-      secret: process.env.JWT_SECRET,
-      signOptions: { expiresIn: '60s' },
-    }),
-  ],
+  imports: [PrismaModule],
 })
 export class UsuarioModule {}
