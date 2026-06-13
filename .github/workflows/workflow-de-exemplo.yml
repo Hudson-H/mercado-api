@@ -1,12 +1,17 @@
 name: Workflow de exemplo
 run-name: Workflow executado por ${{ github.actor }}
+
 on: [push]
+
 jobs:
   Job-1:
     runs-on: ubuntu-latest
+
     steps:
-      - run: echo "Esse Job esta rodando por conta do evento de ${{ github.event_name }}."
-        uses: actions/checkout@v6
+      - run: echo "Esse Job está rodando por conta do evento de ${{ github.event_name }}."
+
+      - uses: actions/checkout@v6
+
       - name: Listando arquivos do repositorio
         run: |
           ls ${{ github.workspace }}
