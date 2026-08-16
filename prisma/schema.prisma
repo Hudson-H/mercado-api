@@ -1,0 +1,116 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider     = "prisma-client"
+  output       = "./generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PRODUCT_TYPE {
+  FOOD
+  BEVERAGE
+  HYGIENE
+  CLEANING
+  STATIONERY
+}
+
+model Users {
+  id                  String               @id @default(uuid()) @db.Uuid
+  username            String
+  email               String               @unique
+  password            String
+  employeeInformation EmployeeInformation?
+  sales               Sales[]
+  userRoles           UserRoles[]
+
+  @@map("users")
+}
+
+model EmployeeInformation {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @unique @db.Uuid
+  name            String
+  phone           String
+  age             String
+  birthDate       DateTime  @db.Date
+  hireDate        DateTime  @db.Date
+  terminationDate DateTime? @db.Date
+
+  user Users @relation(fields: [userId], references: [id])
+
+  @@map("employee_information")
+}
+
+model Roles {
+  id          String      @id @default(uuid()) @db.Uuid
+  name        String
+  description String
+  userRoles   UserRoles[]
+
+  @@map("roles")
+}
+
+model UserRoles {
+  userId String @db.Uuid
+  roleId String @db.Uuid
+
+  user Users @relation(fields: [userId], references: [id])
+  role Roles @relation(fields: [roleId], references: [id])
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model Sales {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @db.Uuid
+  date           DateTime @db.Date
+  totalSalePrice Float
+
+  user      Users       @relation(fields: [userId], references: [id])
+  saleItems SaleItems[]
+
+  @@map("sales")
+}
+
+model SaleItems {
+  id             String @id @default(uuid()) @db.Uuid
+  saleId         String @db.Uuid
+  productId      String @db.Uuid
+  quantity       Int
+  totalSalePrice Float
+
+  sale    Sales    @relation(fields: [saleId], references: [id])
+  product Products @relation(fields: [productId], references: [id])
+
+  @@map("sale_items")
+}
+
+model Products {
+  id    String       @id @default(uuid()) @db.Uuid
+  name  String
+  price Float
+  type  PRODUCT_TYPE
+
+  saleItems   SaleItems[]
+  inventories Inventory[]
+
+  @@map("products")
+}
+
+model Inventory {
+  id           String   @id @default(uuid()) @db.Uuid
+  productId    String   @db.Uuid
+  quantity     Int
+  purchaseDate DateTime @db.Date
+
+  product Products @relation(fields: [productId], references: [id])
+
+  @@map("inventory")
+}
