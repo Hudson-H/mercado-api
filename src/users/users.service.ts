@@ -1,4 +1,6 @@
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import * as bcrypt from 'bcrypt';
 import { User } from './entities/user.entity';
 import type { UserRepository } from './repositories/usersRepository';
 import { USERS_REPOSITORY } from './repositories/usersRepository.token';
@@ -14,6 +16,7 @@ export class UsersService {
   constructor(
     @Inject(USERS_REPOSITORY)
     private userRepository: UserRepository,
+    private configService: ConfigService,
   ) {}
 
   async createUser(user: User): Promise<User> {
@@ -22,8 +25,11 @@ export class UsersService {
     );
 
     if (userAlreadyExist) {
-      throw new ConflictException('Usuário já existente');
+      throw new ConflictException('Utilize outro email!');
     }
+
+    const saltRounds = Number(this.configService.get('SALT_ROUNDS') ?? 10);
+    user.password = await bcrypt.hash(user.password, saltRounds);
 
     return this.userRepository.createUser(user);
   }
