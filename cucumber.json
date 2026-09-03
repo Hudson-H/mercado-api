@@ -1,0 +1,7 @@
+{
+  "default": {
+    "requireModule": ["ts-node/register/transpile-only"],
+    "require": ["features/step_definitions/**/*.ts"],
+    "paths": ["features/**/*.feature"]
+  }
+}
