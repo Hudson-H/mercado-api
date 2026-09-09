@@ -1,15 +1,11 @@
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
+import { PaginatedResult } from '../common/types/pagination.types';
 import { User } from './entities/user.entity';
-import type { UserRepository } from './repositories/usersRepository';
-import { USERS_REPOSITORY } from './repositories/usersRepository.token';
+import type { UserRepository } from './repositories/users.repository';
+import { USERS_REPOSITORY } from './repositories/users.repository.token';
 import { UserReturn } from './types/user.types';
-
-type PaginatedResult<T> = {
-  data: T[];
-  nextCursor: string | null;
-};
 
 @Injectable()
 export class UsersService {
@@ -34,7 +30,7 @@ export class UsersService {
     return this.userRepository.createUser(user);
   }
 
-  async users(
+  async listUsers(
     take: number = 10,
     cursor?: string,
   ): Promise<PaginatedResult<UserReturn>> {
@@ -52,12 +48,4 @@ export class UsersService {
       nextCursor,
     };
   }
-
-  //update(id: number, updateUserDto: UpdateUserDto) {
-  //  return `This action updates a #${id} user`;
-  //}
-
-  //remove(id: number) {
-  //  return `This action removes a #${id} user`;
-  //}
 }

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { UserRepository } from './usersRepository';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { UserRepository } from './users.repository';
+import { PrismaService } from '../../prisma/prisma.service';
 import { User } from '../entities/user.entity';
 import { UserReturn } from '../types/user.types';
 

@@ -11,5 +11,5 @@ export interface UserRepository {
     cursor?: string,
   ): Promise<UserReturn[] | []>;
 
-  createUser(usuario: User): Promise<User>;
+  createUser(user: User): Promise<User>;
 }

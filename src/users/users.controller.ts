@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  DefaultValuePipe,
   Get,
   HttpCode,
   ParseIntPipe,
@@ -8,36 +9,39 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { SignUpDto } from './dto/signUp.dto';
-import { UsersService } from './users.service';
-import { User } from './entities/user.entity';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { SignUpDto } from './dto/sign-up.dto';
+import { User } from './entities/user.entity';
+import { UsersService } from './users.service';
 
-@Controller('user')
+@Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Post('new')
   @HttpCode(201)
-  async signIn(@Body() signUpDto: SignUpDto) {
+  async createUser(@Body() signUpDto: SignUpDto) {
     const user = new User({
       username: signUpDto.username,
       email: signUpDto.email,
       password: signUpDto.password,
     });
-    await this.usersService.createUser(user);
+
+    const createdUser = await this.usersService.createUser(user);
+
+    return {
+      id: createdUser.id,
+      username: createdUser.username,
+      email: createdUser.email,
+    };
   }
 
   @UseGuards(JwtAuthGuard)
   @Get('list')
-  async usuarios(
-    @Query('take', ParseIntPipe) take: string,
-    @Query('cursor') cursor: string,
+  async listUsers(
+    @Query('take', new DefaultValuePipe(10), ParseIntPipe) take: number,
+    @Query('cursor') cursor?: string,
   ) {
-    return await this.usersService.users(Number(take), cursor);
-  }
-
-  isNumeric(str: string): boolean {
-    return str.trim() !== '' && !isNaN(Number(str));
+    return await this.usersService.listUsers(take, cursor);
   }
 }

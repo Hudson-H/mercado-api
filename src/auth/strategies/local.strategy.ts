@@ -2,8 +2,8 @@ import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-local';
 import * as bcrypt from 'bcrypt';
-import type { UserRepository } from '../../users/repositories/usersRepository';
-import { USERS_REPOSITORY } from '../../users/repositories/usersRepository.token';
+import type { UserRepository } from '../../users/repositories/users.repository';
+import { USERS_REPOSITORY } from '../../users/repositories/users.repository.token';
 import { AuthenticatedUser } from '../types/auth.types';
 
 @Injectable()
