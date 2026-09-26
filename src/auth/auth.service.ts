@@ -10,6 +10,7 @@ export class AuthService {
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
+      roles: user.roles,
     };
 
     return {

@@ -7,9 +7,8 @@ import {
   ParseIntPipe,
   Post,
   Query,
-  UseGuards,
 } from '@nestjs/common';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { Auth } from '../auth/decorators/auth.decorator';
 import { SignUpDto } from './dto/sign-up.dto';
 import { User } from './entities/user.entity';
 import { UsersService } from './users.service';
@@ -18,6 +17,7 @@ import { UsersService } from './users.service';
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
+  @Auth('ADMIN', 'MANAGER', 'HR_MANAGER')
   @Post('new')
   @HttpCode(201)
   async createUser(@Body() signUpDto: SignUpDto) {
@@ -36,7 +36,7 @@ export class UsersController {
     };
   }
 
-  @UseGuards(JwtAuthGuard)
+  @Auth('ADMIN', 'MANAGER')
   @Get('list')
   async listUsers(
     @Query('take', new DefaultValuePipe(10), ParseIntPipe) take: number,
