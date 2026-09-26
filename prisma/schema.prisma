@@ -20,6 +20,13 @@ enum PRODUCT_TYPE {
   STATIONERY
 }
 
+enum MOVEMENT_TYPE {
+  ENTRY
+  ADJUSTMENT_IN
+  ADJUSTMENT_OUT
+  SALE
+}
+
 model Users {
   id                  String               @id @default(uuid()) @db.Uuid
   username            String
@@ -29,6 +36,7 @@ model Users {
   employeeInformation EmployeeInformation?
   sales               Sales[]
   userRoles           UserRoles[]
+  inventoryMovements  InventoryMovements[]
 
   @@map("users")
 }
@@ -87,20 +95,23 @@ model SaleItems {
   quantity       Int
   totalSalePrice Float
 
-  sale    Sales    @relation(fields: [saleId], references: [id])
-  product Products @relation(fields: [productId], references: [id])
+  sale               Sales                @relation(fields: [saleId], references: [id])
+  product            Products             @relation(fields: [productId], references: [id])
+  inventoryMovements InventoryMovements[]
 
   @@map("sale_items")
 }
 
 model Products {
-  id    String       @id @default(uuid()) @db.Uuid
-  name  String
-  price Float
-  type  PRODUCT_TYPE
+  id        String       @id @default(uuid()) @db.Uuid
+  name      String
+  price     Float
+  type      PRODUCT_TYPE
+  deletedAt DateTime?
 
-  saleItems   SaleItems[]
-  inventories Inventory[]
+  saleItems          SaleItems[]
+  inventories        Inventory[]
+  inventoryMovements InventoryMovements[]
 
   @@map("products")
 }
@@ -110,8 +121,29 @@ model Inventory {
   productId    String   @db.Uuid
   quantity     Int
   purchaseDate DateTime @db.Date
+  createdAt    DateTime @default(now())
 
-  product Products @relation(fields: [productId], references: [id])
+  product   Products             @relation(fields: [productId], references: [id])
+  movements InventoryMovements[]
 
   @@map("inventory")
+}
+
+model InventoryMovements {
+  id          String        @id @default(uuid()) @db.Uuid
+  inventoryId String        @db.Uuid
+  productId   String        @db.Uuid
+  userId      String        @db.Uuid
+  saleItemId  String?       @db.Uuid
+  type        MOVEMENT_TYPE
+  quantity    Int
+  reason      String?
+  createdAt   DateTime      @default(now())
+
+  inventory Inventory  @relation(fields: [inventoryId], references: [id])
+  product   Products   @relation(fields: [productId], references: [id])
+  user      Users      @relation(fields: [userId], references: [id])
+  saleItem  SaleItems? @relation(fields: [saleItemId], references: [id])
+
+  @@map("inventory_movements")
 }
