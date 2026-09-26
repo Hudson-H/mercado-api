@@ -1,16 +1,21 @@
 import {
   ConflictException,
+  ForbiddenException,
   Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { AuthenticatedUser } from '../auth/types/auth.types';
 import { PaginatedResult } from '../common/types/pagination.types';
+import { RoleName } from '../common/types/role.types';
 import type { UserRepository } from '../users/repositories/users.repository';
 import { USERS_REPOSITORY } from '../users/repositories/users.repository.token';
 import { Role } from './entities/role.entity';
 import type { RoleRepository } from './repositories/roles.repository';
 import { ROLES_REPOSITORY } from './repositories/roles.repository.token';
 import { RoleReturn } from './types/role.types';
+
+const ADMIN_ROLE: RoleName = 'ADMIN';
 
 @Injectable()
 export class RolesService {
@@ -62,7 +67,11 @@ export class RolesService {
     return await this.roleRepository.getManyRolesByUserId(userId);
   }
 
-  async assignRoleToUser(userId: string, roleId: string): Promise<void> {
+  async assignRoleToUser(
+    userId: string,
+    roleId: string,
+    requester: AuthenticatedUser,
+  ): Promise<void> {
     const user = await this.userRepository.getOneUserById(userId);
 
     if (!user) {
@@ -78,6 +87,8 @@ export class RolesService {
     const userRoles: Role[] =
       await this.roleRepository.getManyRolesByUserId(userId);
 
+    this.ensureCanManageRoles(requester, userId, userRoles, role);
+
     const userAlreadyHasRole = userRoles.some(
       (userRole) => userRole.id === roleId,
     );
@@ -89,9 +100,27 @@ export class RolesService {
     await this.roleRepository.createUserRole(userId, roleId);
   }
 
-  async removeRoleFromUser(userId: string, roleId: string): Promise<void> {
+  async removeRoleFromUser(
+    userId: string,
+    roleId: string,
+    requester: AuthenticatedUser,
+  ): Promise<void> {
+    const user = await this.userRepository.getOneUserById(userId);
+
+    if (!user) {
+      throw new NotFoundException('Usuário não encontrado.');
+    }
+
+    const role = await this.roleRepository.getOneRoleById(roleId);
+
+    if (!role) {
+      throw new NotFoundException('Role não encontrada.');
+    }
+
     const userRoles: Role[] =
       await this.roleRepository.getManyRolesByUserId(userId);
+
+    this.ensureCanManageRoles(requester, userId, userRoles, role);
 
     const userHasRole = userRoles.some((userRole) => userRole.id === roleId);
 
@@ -99,6 +128,44 @@ export class RolesService {
       throw new NotFoundException('O usuário não possui essa role.');
     }
 
+    if (role.name === ADMIN_ROLE && !user.deletedAt) {
+      const activeAdmins =
+        await this.roleRepository.countActiveUsersByRoleName(ADMIN_ROLE);
+
+      if (activeAdmins <= 1) {
+        throw new ConflictException(
+          'Não é possível remover o cargo ADMIN do último administrador ativo.',
+        );
+      }
+    }
+
     await this.roleRepository.deleteUserRole(userId, roleId);
+  }
+
+  private ensureCanManageRoles(
+    requester: AuthenticatedUser,
+    targetUserId: string,
+    targetUserRoles: Role[],
+    role: Role,
+  ): void {
+    if (requester.roles.includes(ADMIN_ROLE)) {
+      return;
+    }
+
+    if (role.name === ADMIN_ROLE) {
+      throw new ForbiddenException(
+        'Apenas um administrador pode atribuir ou remover o cargo ADMIN.',
+      );
+    }
+
+    if (targetUserRoles.some((userRole) => userRole.name === ADMIN_ROLE)) {
+      throw new ForbiddenException(
+        'Apenas um administrador pode alterar os cargos de outro administrador.',
+      );
+    }
+
+    if (targetUserId === requester.id) {
+      throw new ForbiddenException('Você não pode alterar os próprios cargos.');
+    }
   }
 }

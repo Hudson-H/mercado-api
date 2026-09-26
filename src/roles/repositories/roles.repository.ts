@@ -13,6 +13,8 @@ export interface RoleRepository {
 
   getManyRolesByUserId(userId: string): Promise<Role[] | []>;
 
+  countActiveUsersByRoleName(name: string): Promise<number>;
+
   createRole(role: Role): Promise<Role>;
 
   createUserRole(userId: string, roleId: string): Promise<void>;

@@ -25,6 +25,7 @@ model Users {
   username            String
   email               String               @unique
   password            String
+  deletedAt           DateTime?
   employeeInformation EmployeeInformation?
   sales               Sales[]
   userRoles           UserRoles[]

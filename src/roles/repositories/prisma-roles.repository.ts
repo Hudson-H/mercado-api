@@ -37,6 +37,15 @@ export class PrismaRolesRepository implements RoleRepository {
     });
   }
 
+  async countActiveUsersByRoleName(name: string): Promise<number> {
+    return await this.prisma.users.count({
+      where: {
+        deletedAt: null,
+        userRoles: { some: { role: { name } } },
+      },
+    });
+  }
+
   async createRole(role: Role): Promise<Role> {
     return await this.prisma.roles.create({
       data: {

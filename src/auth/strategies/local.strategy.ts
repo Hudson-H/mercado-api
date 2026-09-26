@@ -29,7 +29,7 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
 
     const passwordMatches = await bcrypt.compare(password, user.password);
 
-    if (!passwordMatches) {
+    if (!passwordMatches || user.deletedAt) {
       throw new UnauthorizedException('Credenciais inválidas');
     }
 

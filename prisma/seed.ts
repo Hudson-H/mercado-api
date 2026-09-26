@@ -9,6 +9,7 @@ const roles = [
   { name: 'HR_MANAGER', description: 'Gestor de recursos humanos' },
   { name: 'STOCK_CHECKER', description: 'Conferente' },
   { name: 'FINANCIAL_ANALYST', description: 'Analista financeiro' },
+  { name: 'SELLER', description: 'Vendedor' },
 ];
 
 const admin = {
