@@ -8,8 +8,17 @@ export interface UserRepository {
 
   getManyUsersPaginated(
     take: number,
+    includeInactive: boolean,
     cursor?: string,
   ): Promise<UserReturn[] | []>;
 
-  createUser(user: User): Promise<User>;
+  createUser(user: User, roleIds: string[]): Promise<User>;
+
+  updateUser(user: User): Promise<User>;
+
+  deleteUser(
+    id: string,
+    deletedAt: Date,
+    terminationDate: Date | null,
+  ): Promise<void>;
 }

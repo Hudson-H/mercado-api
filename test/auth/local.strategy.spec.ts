@@ -33,6 +33,8 @@ describe('LocalStrategy', () => {
       getOneUserByEmail: jest.fn(),
       getManyUsersPaginated: jest.fn(),
       createUser: jest.fn(),
+      updateUser: jest.fn(),
+      deleteUser: jest.fn(),
     };
 
     roleRepository = {

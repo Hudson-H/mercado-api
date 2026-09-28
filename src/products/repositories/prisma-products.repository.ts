@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Products as PrismaProduct } from '../../../prisma/generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Product } from '../entities/product.entity';
 import { ProductFilters } from '../types/product.types';
@@ -9,9 +10,11 @@ export class PrismaProductsRepository implements ProductRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async getOneProductById(id: string): Promise<Product | null> {
-    return await this.prisma.products.findUnique({
+    const product = await this.prisma.products.findUnique({
       where: { id },
     });
+
+    return product ? this.toEntity(product) : null;
   }
 
   async getOneProductStockById(id: string): Promise<number> {
@@ -28,7 +31,7 @@ export class PrismaProductsRepository implements ProductRepository {
     filters: ProductFilters,
     cursor?: string,
   ): Promise<Product[] | []> {
-    return await this.prisma.products.findMany({
+    const products = await this.prisma.products.findMany({
       take: take + 1,
       skip: cursor ? 1 : undefined,
       cursor: cursor ? { id: cursor } : undefined,
@@ -40,20 +43,24 @@ export class PrismaProductsRepository implements ProductRepository {
           : undefined,
       },
     });
+
+    return products.map((product) => this.toEntity(product));
   }
 
   async createProduct(product: Product): Promise<Product> {
-    return await this.prisma.products.create({
+    const createdProduct = await this.prisma.products.create({
       data: {
         name: product.name,
         price: product.price,
         type: product.type,
       },
     });
+
+    return this.toEntity(createdProduct);
   }
 
   async updateProduct(product: Product): Promise<Product> {
-    return await this.prisma.products.update({
+    const updatedProduct = await this.prisma.products.update({
       where: { id: product.id },
       data: {
         name: product.name,
@@ -61,12 +68,24 @@ export class PrismaProductsRepository implements ProductRepository {
         type: product.type,
       },
     });
+
+    return this.toEntity(updatedProduct);
   }
 
   async deleteProduct(id: string, deletedAt: Date): Promise<void> {
     await this.prisma.products.update({
       where: { id },
       data: { deletedAt },
+    });
+  }
+
+  private toEntity(product: PrismaProduct): Product {
+    return new Product({
+      id: product.id,
+      name: product.name,
+      price: product.price.toNumber(),
+      type: product.type,
+      deletedAt: product.deletedAt,
     });
   }
 }

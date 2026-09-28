@@ -78,6 +78,8 @@ describe('RolesService', () => {
       getOneUserByEmail: jest.fn(),
       getManyUsersPaginated: jest.fn(),
       createUser: jest.fn(),
+      updateUser: jest.fn(),
+      deleteUser: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({

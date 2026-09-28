@@ -46,7 +46,6 @@ model EmployeeInformation {
   userId          String    @unique @db.Uuid
   name            String
   phone           String
-  age             String
   birthDate       DateTime  @db.Date
   hireDate        DateTime  @db.Date
   terminationDate DateTime? @db.Date
@@ -79,8 +78,8 @@ model UserRoles {
 model Sales {
   id             String   @id @default(uuid()) @db.Uuid
   userId         String   @db.Uuid
-  date           DateTime @db.Date
-  totalSalePrice Float
+  date           DateTime @default(now())
+  totalSalePrice Decimal  @db.Decimal(10, 2)
 
   user      Users       @relation(fields: [userId], references: [id])
   saleItems SaleItems[]
@@ -89,11 +88,11 @@ model Sales {
 }
 
 model SaleItems {
-  id             String @id @default(uuid()) @db.Uuid
-  saleId         String @db.Uuid
-  productId      String @db.Uuid
+  id             String  @id @default(uuid()) @db.Uuid
+  saleId         String  @db.Uuid
+  productId      String  @db.Uuid
   quantity       Int
-  totalSalePrice Float
+  totalSalePrice Decimal @db.Decimal(10, 2)
 
   sale               Sales                @relation(fields: [saleId], references: [id])
   product            Products             @relation(fields: [productId], references: [id])
@@ -105,7 +104,7 @@ model SaleItems {
 model Products {
   id        String       @id @default(uuid()) @db.Uuid
   name      String
-  price     Float
+  price     Decimal      @db.Decimal(10, 2)
   type      PRODUCT_TYPE
   deletedAt DateTime?
 
