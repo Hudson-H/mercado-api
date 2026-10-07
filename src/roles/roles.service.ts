@@ -10,6 +10,7 @@ import { PaginatedResult } from '../common/types/pagination.types';
 import { RoleName } from '../common/types/role.types';
 import type { UserRepository } from '../users/repositories/users.repository';
 import { USERS_REPOSITORY } from '../users/repositories/users.repository.token';
+import { LastActiveRoleHolderError } from './entities/last-active-role-holder.error';
 import { Role } from './entities/role.entity';
 import type { RoleRepository } from './repositories/roles.repository';
 import { ROLES_REPOSITORY } from './repositories/roles.repository.token';
@@ -128,18 +129,36 @@ export class RolesService {
       throw new NotFoundException('O usuário não possui essa role.');
     }
 
-    if (role.name === ADMIN_ROLE && !user.deletedAt) {
-      const activeAdmins =
-        await this.roleRepository.countActiveUsersByRoleName(ADMIN_ROLE);
-
-      if (activeAdmins <= 1) {
-        throw new ConflictException(
-          'Não é possível remover o cargo ADMIN do último administrador ativo.',
-        );
-      }
+    if (role.name !== ADMIN_ROLE || user.deletedAt) {
+      await this.roleRepository.deleteUserRole(userId, roleId);
+      return;
     }
 
-    await this.roleRepository.deleteUserRole(userId, roleId);
+    const activeAdmins =
+      await this.roleRepository.countActiveUsersByRoleName(ADMIN_ROLE);
+
+    if (activeAdmins <= 1) {
+      throw this.lastAdminConflict();
+    }
+
+    try {
+      await this.roleRepository.deleteUserRoleKeepingActiveHolder(
+        userId,
+        roleId,
+      );
+    } catch (error) {
+      if (error instanceof LastActiveRoleHolderError) {
+        throw this.lastAdminConflict();
+      }
+
+      throw error;
+    }
+  }
+
+  private lastAdminConflict(): ConflictException {
+    return new ConflictException(
+      'Não é possível remover o cargo ADMIN do último administrador ativo.',
+    );
   }
 
   private ensureCanManageRoles(

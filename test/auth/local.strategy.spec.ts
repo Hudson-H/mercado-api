@@ -46,6 +46,7 @@ describe('LocalStrategy', () => {
       createRole: jest.fn(),
       createUserRole: jest.fn(),
       deleteUserRole: jest.fn(),
+      deleteUserRoleKeepingActiveHolder: jest.fn(),
     };
 
     strategy = new LocalStrategy(userRepository, roleRepository);

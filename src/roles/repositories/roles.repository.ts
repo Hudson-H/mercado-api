@@ -20,4 +20,9 @@ export interface RoleRepository {
   createUserRole(userId: string, roleId: string): Promise<void>;
 
   deleteUserRole(userId: string, roleId: string): Promise<void>;
+
+  deleteUserRoleKeepingActiveHolder(
+    userId: string,
+    roleId: string,
+  ): Promise<void>;
 }

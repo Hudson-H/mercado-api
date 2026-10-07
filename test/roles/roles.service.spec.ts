@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { AuthenticatedUser } from '../../src/auth/types/auth.types';
+import { LastActiveRoleHolderError } from '../../src/roles/entities/last-active-role-holder.error';
 import { Role } from '../../src/roles/entities/role.entity';
 import { RoleRepository } from '../../src/roles/repositories/roles.repository';
 import { ROLES_REPOSITORY } from '../../src/roles/repositories/roles.repository.token';
@@ -71,6 +72,7 @@ describe('RolesService', () => {
       createRole: jest.fn(),
       createUserRole: jest.fn(),
       deleteUserRole: jest.fn(),
+      deleteUserRoleKeepingActiveHolder: jest.fn(),
     };
 
     userRepository = {
@@ -348,11 +350,26 @@ describe('RolesService', () => {
       expect(roleRepository.countActiveUsersByRoleName).toHaveBeenCalledWith(
         'ADMIN',
       );
+      expect(
+        // eslint-disable-next-line @typescript-eslint/unbound-method
+        roleRepository.deleteUserRoleKeepingActiveHolder,
+      ).toHaveBeenCalledWith('user-id', 'role-id');
       // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(roleRepository.deleteUserRole).toHaveBeenCalledWith(
-        'user-id',
-        'role-id',
+      expect(roleRepository.deleteUserRole).not.toHaveBeenCalled();
+    });
+
+    it('lança ConflictException quando outro administrador é removido ao mesmo tempo', async () => {
+      userRepository.getOneUserById.mockResolvedValue(user);
+      roleRepository.getOneRoleById.mockResolvedValue(adminRole);
+      roleRepository.getManyRolesByUserId.mockResolvedValue([adminRole]);
+      roleRepository.countActiveUsersByRoleName.mockResolvedValue(2);
+      roleRepository.deleteUserRoleKeepingActiveHolder.mockRejectedValue(
+        new LastActiveRoleHolderError('role-id'),
       );
+
+      await expect(
+        service.removeRoleFromUser('user-id', 'role-id', admin),
+      ).rejects.toThrow(ConflictException);
     });
   });
 });

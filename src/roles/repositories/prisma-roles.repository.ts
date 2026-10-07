@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { LastActiveRoleHolderError } from '../entities/last-active-role-holder.error';
 import { Role } from '../entities/role.entity';
 import { RoleReturn } from '../types/role.types';
 import { RoleRepository } from './roles.repository';
@@ -64,6 +65,31 @@ export class PrismaRolesRepository implements RoleRepository {
   async deleteUserRole(userId: string, roleId: string): Promise<void> {
     await this.prisma.userRoles.delete({
       where: { userId_roleId: { userId, roleId } },
+    });
+  }
+
+  async deleteUserRoleKeepingActiveHolder(
+    userId: string,
+    roleId: string,
+  ): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM roles WHERE id = ${roleId}::uuid FOR UPDATE`;
+
+      const otherActiveHolders = await tx.users.count({
+        where: {
+          id: { not: userId },
+          deletedAt: null,
+          userRoles: { some: { roleId } },
+        },
+      });
+
+      if (otherActiveHolders === 0) {
+        throw new LastActiveRoleHolderError(roleId);
+      }
+
+      await tx.userRoles.delete({
+        where: { userId_roleId: { userId, roleId } },
+      });
     });
   }
 }

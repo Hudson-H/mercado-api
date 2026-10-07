@@ -33,9 +33,10 @@ export class PrismaProductsRepository implements ProductRepository {
   ): Promise<Product[] | []> {
     const products = await this.prisma.products.findMany({
       take: take + 1,
-      skip: cursor ? 1 : undefined,
       cursor: cursor ? { id: cursor } : undefined,
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
       where: {
+        id: cursor ? { not: cursor } : undefined,
         deletedAt: filters.includeInactive ? undefined : null,
         type: filters.type,
         name: filters.name

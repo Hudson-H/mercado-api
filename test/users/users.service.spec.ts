@@ -108,6 +108,7 @@ describe('UsersService', () => {
       createRole: jest.fn(),
       createUserRole: jest.fn(),
       deleteUserRole: jest.fn(),
+      deleteUserRoleKeepingActiveHolder: jest.fn(),
     };
 
     configService = { get: jest.fn() };
